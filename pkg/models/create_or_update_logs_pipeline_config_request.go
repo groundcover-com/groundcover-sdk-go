@@ -17,6 +17,10 @@ import (
 // swagger:model CreateOrUpdateLogsPipelineConfigRequest
 type CreateOrUpdateLogsPipelineConfigRequest struct {
 
+	// The uuid of the version this save was made from. When set, the save is refused with 409
+	// PIPELINE_CONFIG_CONFLICT if the pipeline has been saved since.
+	BaseUUID string `json:"base_uuid,omitempty"`
+
 	// value
 	Value string `json:"value,omitempty"`
 }

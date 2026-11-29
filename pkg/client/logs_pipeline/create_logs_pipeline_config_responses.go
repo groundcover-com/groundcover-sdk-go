@@ -37,6 +37,12 @@ func (o *CreateLogsPipelineConfigReader) ReadResponse(response runtime.ClientRes
 			return nil, err
 		}
 		return nil, result
+	case 409:
+		result := NewCreateLogsPipelineConfigConflict()
+		if err := result.readResponse(response, consumer, o.formats); err != nil {
+			return nil, err
+		}
+		return nil, result
 	case 500:
 		result := NewCreateLogsPipelineConfigInternalServerError()
 		if err := result.readResponse(response, consumer, o.formats); err != nil {
@@ -183,6 +189,76 @@ func (o *CreateLogsPipelineConfigBadRequest) GetPayload() *models.ErrorResponse 
 }
 
 func (o *CreateLogsPipelineConfigBadRequest) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
+
+	o.Payload = new(models.ErrorResponse)
+
+	// response payload
+	if err := consumer.Consume(response.Body(), o.Payload); err != nil && !stderrors.Is(err, io.EOF) {
+		return err
+	}
+
+	return nil
+}
+
+// NewCreateLogsPipelineConfigConflict creates a CreateLogsPipelineConfigConflict with default headers values
+func NewCreateLogsPipelineConfigConflict() *CreateLogsPipelineConfigConflict {
+	return &CreateLogsPipelineConfigConflict{}
+}
+
+/*
+CreateLogsPipelineConfigConflict describes a response with status code 409, with default header values.
+
+logsPipelineErrorResponse is used for error responses
+*/
+type CreateLogsPipelineConfigConflict struct {
+	Payload *models.ErrorResponse
+}
+
+// IsSuccess returns true when this create logs pipeline config conflict response has a 2xx status code
+func (o *CreateLogsPipelineConfigConflict) IsSuccess() bool {
+	return false
+}
+
+// IsRedirect returns true when this create logs pipeline config conflict response has a 3xx status code
+func (o *CreateLogsPipelineConfigConflict) IsRedirect() bool {
+	return false
+}
+
+// IsClientError returns true when this create logs pipeline config conflict response has a 4xx status code
+func (o *CreateLogsPipelineConfigConflict) IsClientError() bool {
+	return true
+}
+
+// IsServerError returns true when this create logs pipeline config conflict response has a 5xx status code
+func (o *CreateLogsPipelineConfigConflict) IsServerError() bool {
+	return false
+}
+
+// IsCode returns true when this create logs pipeline config conflict response a status code equal to that given
+func (o *CreateLogsPipelineConfigConflict) IsCode(code int) bool {
+	return code == 409
+}
+
+// Code gets the status code for the create logs pipeline config conflict response
+func (o *CreateLogsPipelineConfigConflict) Code() int {
+	return 409
+}
+
+func (o *CreateLogsPipelineConfigConflict) Error() string {
+	payload, _ := json.Marshal(o.Payload)
+	return fmt.Sprintf("[POST /api/pipelines/logs/config][%d] createLogsPipelineConfigConflict %s", 409, payload)
+}
+
+func (o *CreateLogsPipelineConfigConflict) String() string {
+	payload, _ := json.Marshal(o.Payload)
+	return fmt.Sprintf("[POST /api/pipelines/logs/config][%d] createLogsPipelineConfigConflict %s", 409, payload)
+}
+
+func (o *CreateLogsPipelineConfigConflict) GetPayload() *models.ErrorResponse {
+	return o.Payload
+}
+
+func (o *CreateLogsPipelineConfigConflict) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
 
 	o.Payload = new(models.ErrorResponse)
 
