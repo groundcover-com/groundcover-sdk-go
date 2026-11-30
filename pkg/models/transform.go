@@ -38,8 +38,9 @@ type Transform struct {
 	// Type specifies the kind of transform to apply.
 	// json_unpack TransformTypeJsonUnpack  TransformTypeJsonUnpack unpacks JSON fields with prefix matching
 	// datetime_extract TransformTypeDatetimeExtract  TransformTypeDatetimeExtract extracts date/time parts from timestamps
+	// datetime_format TransformTypeDatetimeFormat  TransformTypeDatetimeFormat formats timestamps with a formatDateTime pattern
 	// Required: true
-	// Enum: ["json_unpack","datetime_extract"]
+	// Enum: ["json_unpack","datetime_extract","datetime_format"]
 	Type *string `json:"type"`
 }
 
@@ -87,7 +88,7 @@ var transformTypeTypePropEnum []any
 
 func init() {
 	var res []string
-	if err := json.Unmarshal([]byte(`["json_unpack","datetime_extract"]`), &res); err != nil {
+	if err := json.Unmarshal([]byte(`["json_unpack","datetime_extract","datetime_format"]`), &res); err != nil {
 		panic(err)
 	}
 	for _, v := range res {
@@ -102,6 +103,9 @@ const (
 
 	// TransformTypeDatetimeExtract captures enum value "datetime_extract"
 	TransformTypeDatetimeExtract string = "datetime_extract"
+
+	// TransformTypeDatetimeFormat captures enum value "datetime_format"
+	TransformTypeDatetimeFormat string = "datetime_format"
 )
 
 // prop value enum
