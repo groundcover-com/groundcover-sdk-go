@@ -71,7 +71,7 @@ type UpdateStorageManagementPolicyByTypeParams struct {
 
 	/* DataType.
 
-	   The data type to update
+	   The data type to update, such as logs, traces, or goals.
 	*/
 	DataType string
 

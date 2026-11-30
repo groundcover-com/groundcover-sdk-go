@@ -63,7 +63,7 @@ type GetStorageManagementPolicyByTypeParams struct {
 
 	/* DataType.
 
-	   The data type to retrieve
+	   The data type to retrieve, such as logs, traces, or goals.
 	*/
 	DataType string
 
