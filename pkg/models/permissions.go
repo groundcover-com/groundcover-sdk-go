@@ -14,7 +14,7 @@ import (
 	"github.com/go-openapi/validate"
 )
 
-// Permissions Permissions contains explicit overrides only; a missing feature uses role authorization.
+// Permissions Permissions on a policy contains explicit overrides only; a missing feature uses the role default.
 //
 // swagger:model Permissions
 type Permissions map[string]string
