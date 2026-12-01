@@ -79,6 +79,9 @@ type UpdateMonitorRequest struct {
 
 	// notification settings
 	NotificationSettings *NotificationSettings `json:"notificationSettings,omitempty" yaml:"notificationSettings,omitempty"`
+
+	// Whether the monitor is provisioned by IaC. Omitted keeps the stored value.
+	IsProvisioned bool `json:"isProvisioned,omitempty" yaml:"isProvisioned,omitempty"`
 }
 
 // UnmarshalJSON unmarshals this object from a JSON structure
@@ -161,12 +164,22 @@ func (m *UpdateMonitorRequest) UnmarshalJSON(raw []byte) error {
 
 	m.NotificationSettings = dataAO0.NotificationSettings
 
+	// AO1
+	var dataAO1 struct {
+		IsProvisioned bool `json:"isProvisioned,omitempty" yaml:"isProvisioned,omitempty"`
+	}
+	if err := swag.ReadJSON(raw, &dataAO1); err != nil {
+		return err
+	}
+
+	m.IsProvisioned = dataAO1.IsProvisioned
+
 	return nil
 }
 
 // MarshalJSON marshals this object to a JSON structure
 func (m UpdateMonitorRequest) MarshalJSON() ([]byte, error) {
-	_parts := make([][]byte, 0, 1)
+	_parts := make([][]byte, 0, 2)
 
 	var dataAO0 struct {
 		Annotations map[string]string `json:"annotations,omitempty" yaml:"annotations,omitempty"`
@@ -247,6 +260,17 @@ func (m UpdateMonitorRequest) MarshalJSON() ([]byte, error) {
 		return nil, errAO0
 	}
 	_parts = append(_parts, jsonDataAO0)
+	var dataAO1 struct {
+		IsProvisioned bool `json:"isProvisioned,omitempty" yaml:"isProvisioned,omitempty"`
+	}
+
+	dataAO1.IsProvisioned = m.IsProvisioned
+
+	jsonDataAO1, errAO1 := swag.WriteJSON(dataAO1)
+	if errAO1 != nil {
+		return nil, errAO1
+	}
+	_parts = append(_parts, jsonDataAO1)
 	return swag.ConcatJSON(_parts...), nil
 }
 
