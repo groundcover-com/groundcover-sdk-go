@@ -39,6 +39,12 @@ func (o *GetServiceAccountReader) ReadResponse(response runtime.ClientResponse, 
 			return nil, err
 		}
 		return nil, result
+	case 404:
+		result := NewGetServiceAccountNotFound()
+		if err := result.readResponse(response, consumer, o.formats); err != nil {
+			return nil, err
+		}
+		return nil, result
 	case 500:
 		result := NewGetServiceAccountInternalServerError()
 		if err := result.readResponse(response, consumer, o.formats); err != nil {
@@ -190,6 +196,76 @@ func (o *GetServiceAccountBadRequest) readResponse(response runtime.ClientRespon
 	return nil
 }
 
+// NewGetServiceAccountNotFound creates a GetServiceAccountNotFound with default headers values
+func NewGetServiceAccountNotFound() *GetServiceAccountNotFound {
+	return &GetServiceAccountNotFound{}
+}
+
+/*
+GetServiceAccountNotFound describes a response with status code 404, with default header values.
+
+ErrorResponse defines a common error response structure.
+*/
+type GetServiceAccountNotFound struct {
+	Payload *GetServiceAccountNotFoundBody
+}
+
+// IsSuccess returns true when this get service account not found response has a 2xx status code
+func (o *GetServiceAccountNotFound) IsSuccess() bool {
+	return false
+}
+
+// IsRedirect returns true when this get service account not found response has a 3xx status code
+func (o *GetServiceAccountNotFound) IsRedirect() bool {
+	return false
+}
+
+// IsClientError returns true when this get service account not found response has a 4xx status code
+func (o *GetServiceAccountNotFound) IsClientError() bool {
+	return true
+}
+
+// IsServerError returns true when this get service account not found response has a 5xx status code
+func (o *GetServiceAccountNotFound) IsServerError() bool {
+	return false
+}
+
+// IsCode returns true when this get service account not found response a status code equal to that given
+func (o *GetServiceAccountNotFound) IsCode(code int) bool {
+	return code == 404
+}
+
+// Code gets the status code for the get service account not found response
+func (o *GetServiceAccountNotFound) Code() int {
+	return 404
+}
+
+func (o *GetServiceAccountNotFound) Error() string {
+	payload, _ := json.Marshal(o.Payload)
+	return fmt.Sprintf("[GET /api/rbac/service-account/{id}][%d] getServiceAccountNotFound %s", 404, payload)
+}
+
+func (o *GetServiceAccountNotFound) String() string {
+	payload, _ := json.Marshal(o.Payload)
+	return fmt.Sprintf("[GET /api/rbac/service-account/{id}][%d] getServiceAccountNotFound %s", 404, payload)
+}
+
+func (o *GetServiceAccountNotFound) GetPayload() *GetServiceAccountNotFoundBody {
+	return o.Payload
+}
+
+func (o *GetServiceAccountNotFound) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
+
+	o.Payload = new(GetServiceAccountNotFoundBody)
+
+	// response payload
+	if err := consumer.Consume(response.Body(), o.Payload); err != nil && !stderrors.Is(err, io.EOF) {
+		return err
+	}
+
+	return nil
+}
+
 // NewGetServiceAccountInternalServerError creates a GetServiceAccountInternalServerError with default headers values
 func NewGetServiceAccountInternalServerError() *GetServiceAccountInternalServerError {
 	return &GetServiceAccountInternalServerError{}
@@ -329,6 +405,44 @@ func (o *GetServiceAccountInternalServerErrorBody) MarshalBinary() ([]byte, erro
 // UnmarshalBinary interface implementation
 func (o *GetServiceAccountInternalServerErrorBody) UnmarshalBinary(b []byte) error {
 	var res GetServiceAccountInternalServerErrorBody
+	if err := swag.ReadJSON(b, &res); err != nil {
+		return err
+	}
+	*o = res
+	return nil
+}
+
+/*
+GetServiceAccountNotFoundBody get service account not found body
+swagger:model GetServiceAccountNotFoundBody
+*/
+type GetServiceAccountNotFoundBody struct {
+
+	// message
+	Message string `json:"message,omitempty"`
+}
+
+// Validate validates this get service account not found body
+func (o *GetServiceAccountNotFoundBody) Validate(formats strfmt.Registry) error {
+	return nil
+}
+
+// ContextValidate validates this get service account not found body based on context it is used
+func (o *GetServiceAccountNotFoundBody) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
+	return nil
+}
+
+// MarshalBinary interface implementation
+func (o *GetServiceAccountNotFoundBody) MarshalBinary() ([]byte, error) {
+	if o == nil {
+		return nil, nil
+	}
+	return swag.WriteJSON(o)
+}
+
+// UnmarshalBinary interface implementation
+func (o *GetServiceAccountNotFoundBody) UnmarshalBinary(b []byte) error {
+	var res GetServiceAccountNotFoundBody
 	if err := swag.ReadJSON(b, &res); err != nil {
 		return err
 	}
