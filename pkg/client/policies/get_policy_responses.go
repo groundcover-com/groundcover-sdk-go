@@ -64,7 +64,7 @@ func NewGetPolicyOK() *GetPolicyOK {
 /*
 GetPolicyOK describes a response with status code 200, with default header values.
 
-Add response wrapper definition ---
+GetPolicyOK get policy o k
 */
 type GetPolicyOK struct {
 	Payload *models.Policy

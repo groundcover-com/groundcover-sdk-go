@@ -50,6 +50,10 @@ type Policy struct {
 	// Whether this policy grants access to sensitive (access-controlled) attributes.
 	SensitiveAccess bool `json:"sensitiveAccess,omitempty"`
 
+	// Service account names assigned to the policy.
+	// Read Only: true
+	ServiceAccounts []string `json:"serviceAccounts"`
+
 	// Tenant associated with the policy.
 	// Read Only: true
 	TenantUUID string `json:"tenantUuid,omitempty"`
@@ -66,6 +70,10 @@ type Policy struct {
 	// Read Only: true
 	// Format: date-time
 	UpdatedTimestamp strfmt.DateTime `json:"updatedTimestamp,omitempty"`
+
+	// User email addresses assigned to the policy.
+	// Read Only: true
+	Users []string `json:"users"`
 
 	// data scope
 	DataScope *DataScope `json:"dataScope,omitempty"`
@@ -233,6 +241,10 @@ func (m *Policy) ContextValidate(ctx context.Context, formats strfmt.Registry) e
 		res = append(res, err)
 	}
 
+	if err := m.contextValidateServiceAccounts(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.contextValidateTenantUUID(ctx, formats); err != nil {
 		res = append(res, err)
 	}
@@ -246,6 +258,10 @@ func (m *Policy) ContextValidate(ctx context.Context, formats strfmt.Registry) e
 	}
 
 	if err := m.contextValidateUpdatedTimestamp(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.contextValidateUsers(ctx, formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -303,6 +319,15 @@ func (m *Policy) contextValidateRevisionNumber(ctx context.Context, formats strf
 	return nil
 }
 
+func (m *Policy) contextValidateServiceAccounts(ctx context.Context, formats strfmt.Registry) error {
+
+	if err := validate.ReadOnly(ctx, "serviceAccounts", "body", m.ServiceAccounts); err != nil {
+		return err
+	}
+
+	return nil
+}
+
 func (m *Policy) contextValidateTenantUUID(ctx context.Context, formats strfmt.Registry) error {
 
 	if err := validate.ReadOnly(ctx, "tenantUuid", "body", m.TenantUUID); err != nil {
@@ -333,6 +358,15 @@ func (m *Policy) contextValidateUpdatedBy(ctx context.Context, formats strfmt.Re
 func (m *Policy) contextValidateUpdatedTimestamp(ctx context.Context, formats strfmt.Registry) error {
 
 	if err := validate.ReadOnly(ctx, "updatedTimestamp", "body", m.UpdatedTimestamp); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *Policy) contextValidateUsers(ctx context.Context, formats strfmt.Registry) error {
+
+	if err := validate.ReadOnly(ctx, "users", "body", m.Users); err != nil {
 		return err
 	}
 
