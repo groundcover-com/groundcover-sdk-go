@@ -1,6 +1,7 @@
 package e2e
 
 import (
+	"encoding/json"
 	"net/http"
 	"testing"
 
@@ -10,6 +11,31 @@ import (
 	"github.com/groundcover-com/groundcover-sdk-go/pkg/models"
 	"github.com/stretchr/testify/require"
 )
+
+func TestPolicyFeaturePermissionsJSON(t *testing.T) {
+	for _, tt := range []struct {
+		name        string
+		permissions models.Permissions
+		want        string
+	}{
+		{"omitted", nil, ""},
+		{"clear", models.Permissions{}, "{}"},
+		{"replace", models.Permissions{"monitors": "edit"}, `{"monitors":"edit"}`},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			for _, request := range []any{
+				&models.CreatePolicyRequest{FeaturePermissions: tt.permissions},
+				&models.UpdatePolicyRequest{FeaturePermissions: tt.permissions},
+			} {
+				body, err := json.Marshal(request)
+				require.NoError(t, err)
+				var fields map[string]json.RawMessage
+				require.NoError(t, json.Unmarshal(body, &fields))
+				require.Equalf(t, tt.want, string(fields["featurePermissions"]), "%T", request)
+			}
+		})
+	}
+}
 
 func TestPoliciesEndpoints(t *testing.T) {
 	client := NewTestClient(t)

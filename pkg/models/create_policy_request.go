@@ -37,7 +37,7 @@ type CreatePolicyRequest struct {
 	DataScope *DataScope `json:"dataScope,omitempty"`
 
 	// feature permissions
-	FeaturePermissions Permissions `json:"featurePermissions,omitempty"`
+	FeaturePermissions Permissions `json:"featurePermissions,omitzero"`
 
 	// role
 	Role RoleMap `json:"role,omitempty"`
