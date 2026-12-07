@@ -47,6 +47,12 @@ type ServiceAccountsWithPolicy struct {
 
 	// The UUID of the service account.
 	ServiceAccountID string `json:"serviceAccountId,omitempty"`
+
+	// data scope
+	DataScope *AdvancedDataScope `json:"dataScope,omitempty"`
+
+	// feature permissions
+	FeaturePermissions Permissions `json:"featurePermissions,omitempty"`
 }
 
 // Validate validates this service accounts with policy
@@ -62,6 +68,14 @@ func (m *ServiceAccountsWithPolicy) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validatePolicies(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateDataScope(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateFeaturePermissions(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -125,11 +139,65 @@ func (m *ServiceAccountsWithPolicy) validatePolicies(formats strfmt.Registry) er
 	return nil
 }
 
+func (m *ServiceAccountsWithPolicy) validateDataScope(formats strfmt.Registry) error {
+	if swag.IsZero(m.DataScope) { // not required
+		return nil
+	}
+
+	if m.DataScope != nil {
+		if err := m.DataScope.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("dataScope")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("dataScope")
+			}
+
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (m *ServiceAccountsWithPolicy) validateFeaturePermissions(formats strfmt.Registry) error {
+	if swag.IsZero(m.FeaturePermissions) { // not required
+		return nil
+	}
+
+	if m.FeaturePermissions != nil {
+		if err := m.FeaturePermissions.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("featurePermissions")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("featurePermissions")
+			}
+
+			return err
+		}
+	}
+
+	return nil
+}
+
 // ContextValidate validate this service accounts with policy based on the context it is used
 func (m *ServiceAccountsWithPolicy) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
 	var res []error
 
 	if err := m.contextValidatePolicies(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.contextValidateDataScope(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.contextValidateFeaturePermissions(ctx, formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -163,6 +231,53 @@ func (m *ServiceAccountsWithPolicy) contextValidatePolicies(ctx context.Context,
 			}
 		}
 
+	}
+
+	return nil
+}
+
+func (m *ServiceAccountsWithPolicy) contextValidateDataScope(ctx context.Context, formats strfmt.Registry) error {
+
+	if m.DataScope != nil {
+
+		if swag.IsZero(m.DataScope) { // not required
+			return nil
+		}
+
+		if err := m.DataScope.ContextValidate(ctx, formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("dataScope")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("dataScope")
+			}
+
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (m *ServiceAccountsWithPolicy) contextValidateFeaturePermissions(ctx context.Context, formats strfmt.Registry) error {
+
+	if swag.IsZero(m.FeaturePermissions) { // not required
+		return nil
+	}
+
+	if err := m.FeaturePermissions.ContextValidate(ctx, formats); err != nil {
+		ve := new(errors.Validation)
+		if stderrors.As(err, &ve) {
+			return ve.ValidateName("featurePermissions")
+		}
+		ce := new(errors.CompositeError)
+		if stderrors.As(err, &ce) {
+			return ce.ValidateName("featurePermissions")
+		}
+
+		return err
 	}
 
 	return nil

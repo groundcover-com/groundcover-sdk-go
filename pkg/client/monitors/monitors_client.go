@@ -125,6 +125,8 @@ type ClientService interface {
 
 	GetMonitor(params *GetMonitorParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetMonitorOK, error)
 
+	GetMonitorDetails(params *GetMonitorDetailsParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetMonitorDetailsOK, error)
+
 	GetRecurringSilence(params *GetRecurringSilenceParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetRecurringSilenceOK, error)
 
 	GetSilence(params *GetSilenceParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetSilenceOK, error)
@@ -606,6 +608,50 @@ func (a *Client) GetMonitor(params *GetMonitorParams, authInfo runtime.ClientAut
 	//
 	// safeguard: normally, in the absence of a default response, unknown success responses return an error above: so this is a codegen issue
 	msg := fmt.Sprintf("unexpected success response for getMonitor: API contract not enforced by server. Client expected to get an error, but got: %T", result)
+	panic(msg)
+}
+
+/*
+GetMonitorDetails Get Monitor Details
+*/
+func (a *Client) GetMonitorDetails(params *GetMonitorDetailsParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetMonitorDetailsOK, error) {
+	// NOTE: parameters are not validated before sending
+	if params == nil {
+		params = NewGetMonitorDetailsParams()
+	}
+	op := &runtime.ClientOperation{
+		ID:                 "getMonitorDetails",
+		Method:             "GET",
+		PathPattern:        "/api/monitors/{id}/details",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"https"},
+		Params:             params,
+		Reader:             &GetMonitorDetailsReader{formats: a.formats},
+		AuthInfo:           authInfo,
+		Context:            params.Context,
+		Client:             params.HTTPClient,
+	}
+	for _, opt := range opts {
+		opt(op)
+	}
+	result, err := a.transport.Submit(op)
+	if err != nil {
+		return nil, err
+	}
+
+	// only one success response has to be checked
+	success, ok := result.(*GetMonitorDetailsOK)
+	if ok {
+		return success, nil
+	}
+
+	// unexpected success response.
+
+	// no default response is defined.
+	//
+	// safeguard: normally, in the absence of a default response, unknown success responses return an error above: so this is a codegen issue
+	msg := fmt.Sprintf("unexpected success response for getMonitorDetails: API contract not enforced by server. Client expected to get an error, but got: %T", result)
 	panic(msg)
 }
 
