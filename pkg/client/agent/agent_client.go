@@ -56,7 +56,15 @@ type ClientOption func(*runtime.ClientOperation)
 
 // ClientService is the interface for Client methods
 type ClientService interface {
+	AgentCreateOrgSkill(params *AgentCreateOrgSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentCreateOrgSkillOK, error)
+
+	AgentCreatePersonalSkill(params *AgentCreatePersonalSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentCreatePersonalSkillOK, error)
+
 	AgentCreateSkill(params *AgentCreateSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentCreateSkillOK, error)
+
+	AgentDeleteOrgSkill(params *AgentDeleteOrgSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentDeleteOrgSkillOK, error)
+
+	AgentDeletePersonalSkill(params *AgentDeletePersonalSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentDeletePersonalSkillOK, error)
 
 	AgentDeleteSkill(params *AgentDeleteSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentDeleteSkillOK, error)
 
@@ -64,15 +72,109 @@ type ClientService interface {
 
 	AgentListSkills(params *AgentListSkillsParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentListSkillsOK, error)
 
+	AgentUpdateOrgSkill(params *AgentUpdateOrgSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentUpdateOrgSkillOK, error)
+
+	AgentUpdatePersonalSkill(params *AgentUpdatePersonalSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentUpdatePersonalSkillOK, error)
+
 	AgentUpdateSkill(params *AgentUpdateSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentUpdateSkillOK, error)
 
 	SetTransport(transport runtime.ClientTransport)
 }
 
 /*
+AgentCreateOrgSkill creates an organizational skill
+
+Creates a skill that members of the organization can use.
+*/
+func (a *Client) AgentCreateOrgSkill(params *AgentCreateOrgSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentCreateOrgSkillOK, error) {
+	// NOTE: parameters are not validated before sending
+	if params == nil {
+		params = NewAgentCreateOrgSkillParams()
+	}
+	op := &runtime.ClientOperation{
+		ID:                 "agentCreateOrgSkill",
+		Method:             "POST",
+		PathPattern:        "/api/agent/skills/org",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"https"},
+		Params:             params,
+		Reader:             &AgentCreateOrgSkillReader{formats: a.formats},
+		AuthInfo:           authInfo,
+		Context:            params.Context,
+		Client:             params.HTTPClient,
+	}
+	for _, opt := range opts {
+		opt(op)
+	}
+	result, err := a.transport.Submit(op)
+	if err != nil {
+		return nil, err
+	}
+
+	// only one success response has to be checked
+	success, ok := result.(*AgentCreateOrgSkillOK)
+	if ok {
+		return success, nil
+	}
+
+	// unexpected success response.
+
+	// no default response is defined.
+	//
+	// safeguard: normally, in the absence of a default response, unknown success responses return an error above: so this is a codegen issue
+	msg := fmt.Sprintf("unexpected success response for agentCreateOrgSkill: API contract not enforced by server. Client expected to get an error, but got: %T", result)
+	panic(msg)
+}
+
+/*
+AgentCreatePersonalSkill Create a personal skill
+*/
+func (a *Client) AgentCreatePersonalSkill(params *AgentCreatePersonalSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentCreatePersonalSkillOK, error) {
+	// NOTE: parameters are not validated before sending
+	if params == nil {
+		params = NewAgentCreatePersonalSkillParams()
+	}
+	op := &runtime.ClientOperation{
+		ID:                 "agentCreatePersonalSkill",
+		Method:             "POST",
+		PathPattern:        "/api/agent/skills/personal",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"https"},
+		Params:             params,
+		Reader:             &AgentCreatePersonalSkillReader{formats: a.formats},
+		AuthInfo:           authInfo,
+		Context:            params.Context,
+		Client:             params.HTTPClient,
+	}
+	for _, opt := range opts {
+		opt(op)
+	}
+	result, err := a.transport.Submit(op)
+	if err != nil {
+		return nil, err
+	}
+
+	// only one success response has to be checked
+	success, ok := result.(*AgentCreatePersonalSkillOK)
+	if ok {
+		return success, nil
+	}
+
+	// unexpected success response.
+
+	// no default response is defined.
+	//
+	// safeguard: normally, in the absence of a default response, unknown success responses return an error above: so this is a codegen issue
+	msg := fmt.Sprintf("unexpected success response for agentCreatePersonalSkill: API contract not enforced by server. Client expected to get an error, but got: %T", result)
+	panic(msg)
+}
+
+/*
 AgentCreateSkill creates skill
 
-Creates a personal Skill, or an organizational Skill when is_organizational is true. Organizational Skills are admin only.
+Creates a personal Skill, or an organizational Skill when is_organizational is true. Prefer the scoped create endpoints.
 */
 func (a *Client) AgentCreateSkill(params *AgentCreateSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentCreateSkillOK, error) {
 	// NOTE: parameters are not validated before sending
@@ -116,9 +218,99 @@ func (a *Client) AgentCreateSkill(params *AgentCreateSkillParams, authInfo runti
 }
 
 /*
+AgentDeleteOrgSkill deletes an organizational skill
+
+Deletes the shared skill for everyone in the organization.
+*/
+func (a *Client) AgentDeleteOrgSkill(params *AgentDeleteOrgSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentDeleteOrgSkillOK, error) {
+	// NOTE: parameters are not validated before sending
+	if params == nil {
+		params = NewAgentDeleteOrgSkillParams()
+	}
+	op := &runtime.ClientOperation{
+		ID:                 "agentDeleteOrgSkill",
+		Method:             "DELETE",
+		PathPattern:        "/api/agent/skills/org/{skill_id}",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"https"},
+		Params:             params,
+		Reader:             &AgentDeleteOrgSkillReader{formats: a.formats},
+		AuthInfo:           authInfo,
+		Context:            params.Context,
+		Client:             params.HTTPClient,
+	}
+	for _, opt := range opts {
+		opt(op)
+	}
+	result, err := a.transport.Submit(op)
+	if err != nil {
+		return nil, err
+	}
+
+	// only one success response has to be checked
+	success, ok := result.(*AgentDeleteOrgSkillOK)
+	if ok {
+		return success, nil
+	}
+
+	// unexpected success response.
+
+	// no default response is defined.
+	//
+	// safeguard: normally, in the absence of a default response, unknown success responses return an error above: so this is a codegen issue
+	msg := fmt.Sprintf("unexpected success response for agentDeleteOrgSkill: API contract not enforced by server. Client expected to get an error, but got: %T", result)
+	panic(msg)
+}
+
+/*
+AgentDeletePersonalSkill Delete the caller's personal skill
+*/
+func (a *Client) AgentDeletePersonalSkill(params *AgentDeletePersonalSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentDeletePersonalSkillOK, error) {
+	// NOTE: parameters are not validated before sending
+	if params == nil {
+		params = NewAgentDeletePersonalSkillParams()
+	}
+	op := &runtime.ClientOperation{
+		ID:                 "agentDeletePersonalSkill",
+		Method:             "DELETE",
+		PathPattern:        "/api/agent/skills/personal/{skill_id}",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"https"},
+		Params:             params,
+		Reader:             &AgentDeletePersonalSkillReader{formats: a.formats},
+		AuthInfo:           authInfo,
+		Context:            params.Context,
+		Client:             params.HTTPClient,
+	}
+	for _, opt := range opts {
+		opt(op)
+	}
+	result, err := a.transport.Submit(op)
+	if err != nil {
+		return nil, err
+	}
+
+	// only one success response has to be checked
+	success, ok := result.(*AgentDeletePersonalSkillOK)
+	if ok {
+		return success, nil
+	}
+
+	// unexpected success response.
+
+	// no default response is defined.
+	//
+	// safeguard: normally, in the absence of a default response, unknown success responses return an error above: so this is a codegen issue
+	msg := fmt.Sprintf("unexpected success response for agentDeletePersonalSkill: API contract not enforced by server. Client expected to get an error, but got: %T", result)
+	panic(msg)
+}
+
+/*
 AgentDeleteSkill deletes skill
 
-Deletes a personal or organizational Skill. Organizational Skills are admin only.
+Deletes a personal or organizational Skill. Prefer the scoped delete endpoints.
 */
 func (a *Client) AgentDeleteSkill(params *AgentDeleteSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentDeleteSkillOK, error) {
 	// NOTE: parameters are not validated before sending
@@ -254,9 +446,101 @@ func (a *Client) AgentListSkills(params *AgentListSkillsParams, authInfo runtime
 }
 
 /*
+	AgentUpdateOrgSkill updates an organizational skill
+
+	Edits a shared skill's content. Use this endpoint to share one of your personal skills
+
+with the organization or make a shared skill personal to its owner.
+*/
+func (a *Client) AgentUpdateOrgSkill(params *AgentUpdateOrgSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentUpdateOrgSkillOK, error) {
+	// NOTE: parameters are not validated before sending
+	if params == nil {
+		params = NewAgentUpdateOrgSkillParams()
+	}
+	op := &runtime.ClientOperation{
+		ID:                 "agentUpdateOrgSkill",
+		Method:             "PUT",
+		PathPattern:        "/api/agent/skills/org/{skill_id}",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"https"},
+		Params:             params,
+		Reader:             &AgentUpdateOrgSkillReader{formats: a.formats},
+		AuthInfo:           authInfo,
+		Context:            params.Context,
+		Client:             params.HTTPClient,
+	}
+	for _, opt := range opts {
+		opt(op)
+	}
+	result, err := a.transport.Submit(op)
+	if err != nil {
+		return nil, err
+	}
+
+	// only one success response has to be checked
+	success, ok := result.(*AgentUpdateOrgSkillOK)
+	if ok {
+		return success, nil
+	}
+
+	// unexpected success response.
+
+	// no default response is defined.
+	//
+	// safeguard: normally, in the absence of a default response, unknown success responses return an error above: so this is a codegen issue
+	msg := fmt.Sprintf("unexpected success response for agentUpdateOrgSkill: API contract not enforced by server. Client expected to get an error, but got: %T", result)
+	panic(msg)
+}
+
+/*
+AgentUpdatePersonalSkill Update the caller's personal skill
+*/
+func (a *Client) AgentUpdatePersonalSkill(params *AgentUpdatePersonalSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentUpdatePersonalSkillOK, error) {
+	// NOTE: parameters are not validated before sending
+	if params == nil {
+		params = NewAgentUpdatePersonalSkillParams()
+	}
+	op := &runtime.ClientOperation{
+		ID:                 "agentUpdatePersonalSkill",
+		Method:             "PUT",
+		PathPattern:        "/api/agent/skills/personal/{skill_id}",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"https"},
+		Params:             params,
+		Reader:             &AgentUpdatePersonalSkillReader{formats: a.formats},
+		AuthInfo:           authInfo,
+		Context:            params.Context,
+		Client:             params.HTTPClient,
+	}
+	for _, opt := range opts {
+		opt(op)
+	}
+	result, err := a.transport.Submit(op)
+	if err != nil {
+		return nil, err
+	}
+
+	// only one success response has to be checked
+	success, ok := result.(*AgentUpdatePersonalSkillOK)
+	if ok {
+		return success, nil
+	}
+
+	// unexpected success response.
+
+	// no default response is defined.
+	//
+	// safeguard: normally, in the absence of a default response, unknown success responses return an error above: so this is a codegen issue
+	msg := fmt.Sprintf("unexpected success response for agentUpdatePersonalSkill: API contract not enforced by server. Client expected to get an error, but got: %T", result)
+	panic(msg)
+}
+
+/*
 AgentUpdateSkill updates skill
 
-Updates a personal or organizational Skill. Organizational Skills and org-scope changes are admin only.
+Updates a personal or organizational Skill. Prefer the scoped update endpoints.
 */
 func (a *Client) AgentUpdateSkill(params *AgentUpdateSkillParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*AgentUpdateSkillOK, error) {
 	// NOTE: parameters are not validated before sending

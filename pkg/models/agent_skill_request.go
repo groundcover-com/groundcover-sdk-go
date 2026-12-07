@@ -28,7 +28,7 @@ type AgentSkillRequest struct {
 	// Min Length: 1
 	Instructions *string `json:"instructions"`
 
-	// Whether the Skill is available to the whole organization. Defaults to false. Admin only.
+	// Whether the Skill is available to the whole organization.
 	// Nullable: true
 	IsOrganizational *bool `json:"is_organizational,omitempty"`
 

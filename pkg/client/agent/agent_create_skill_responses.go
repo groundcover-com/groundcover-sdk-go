@@ -11,6 +11,7 @@ import (
 	stderrors "errors"
 	"fmt"
 	"io"
+	"strconv"
 
 	"github.com/go-openapi/errors"
 	"github.com/go-openapi/runtime"
@@ -382,7 +383,7 @@ func NewAgentCreateSkillConflict() *AgentCreateSkillConflict {
 /*
 AgentCreateSkillConflict describes a response with status code 409, with default header values.
 
-ErrorResponse defines a common error response structure.
+AgentSkillConflictResponse describes a write conflict reported by agent-service.
 */
 type AgentCreateSkillConflict struct {
 	Payload *AgentCreateSkillConflictBody
@@ -522,7 +523,7 @@ func NewAgentCreateSkillUnprocessableEntity() *AgentCreateSkillUnprocessableEnti
 /*
 AgentCreateSkillUnprocessableEntity describes a response with status code 422, with default header values.
 
-ErrorResponse defines a common error response structure.
+AgentSkillValidationResponse contains request validation errors from agent-service.
 */
 type AgentCreateSkillUnprocessableEntity struct {
 	Payload *AgentCreateSkillUnprocessableEntityBody
@@ -876,12 +877,31 @@ swagger:model AgentCreateSkillConflictBody
 */
 type AgentCreateSkillConflictBody struct {
 
-	// message
-	Message string `json:"message,omitempty"`
+	// detail
+	// Required: true
+	Detail *string `json:"detail"`
 }
 
 // Validate validates this agent create skill conflict body
 func (o *AgentCreateSkillConflictBody) Validate(formats strfmt.Registry) error {
+	var res []error
+
+	if err := o.validateDetail(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if len(res) > 0 {
+		return errors.CompositeValidationError(res...)
+	}
+	return nil
+}
+
+func (o *AgentCreateSkillConflictBody) validateDetail(formats strfmt.Registry) error {
+
+	if err := validate.Required("agentCreateSkillConflict"+"."+"detail", "body", o.Detail); err != nil {
+		return err
+	}
+
 	return nil
 }
 
@@ -1223,17 +1243,96 @@ swagger:model AgentCreateSkillUnprocessableEntityBody
 */
 type AgentCreateSkillUnprocessableEntityBody struct {
 
-	// message
-	Message string `json:"message,omitempty"`
+	// detail
+	// Required: true
+	Detail []*models.AgentSkillValidationIssue `json:"detail"`
 }
 
 // Validate validates this agent create skill unprocessable entity body
 func (o *AgentCreateSkillUnprocessableEntityBody) Validate(formats strfmt.Registry) error {
+	var res []error
+
+	if err := o.validateDetail(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if len(res) > 0 {
+		return errors.CompositeValidationError(res...)
+	}
 	return nil
 }
 
-// ContextValidate validates this agent create skill unprocessable entity body based on context it is used
+func (o *AgentCreateSkillUnprocessableEntityBody) validateDetail(formats strfmt.Registry) error {
+
+	if err := validate.Required("agentCreateSkillUnprocessableEntity"+"."+"detail", "body", o.Detail); err != nil {
+		return err
+	}
+
+	for i := 0; i < len(o.Detail); i++ {
+		if swag.IsZero(o.Detail[i]) { // not required
+			continue
+		}
+
+		if o.Detail[i] != nil {
+			if err := o.Detail[i].Validate(formats); err != nil {
+				ve := new(errors.Validation)
+				if stderrors.As(err, &ve) {
+					return ve.ValidateName("agentCreateSkillUnprocessableEntity" + "." + "detail" + "." + strconv.Itoa(i))
+				}
+				ce := new(errors.CompositeError)
+				if stderrors.As(err, &ce) {
+					return ce.ValidateName("agentCreateSkillUnprocessableEntity" + "." + "detail" + "." + strconv.Itoa(i))
+				}
+
+				return err
+			}
+		}
+
+	}
+
+	return nil
+}
+
+// ContextValidate validate this agent create skill unprocessable entity body based on the context it is used
 func (o *AgentCreateSkillUnprocessableEntityBody) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
+	var res []error
+
+	if err := o.contextValidateDetail(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
+	if len(res) > 0 {
+		return errors.CompositeValidationError(res...)
+	}
+	return nil
+}
+
+func (o *AgentCreateSkillUnprocessableEntityBody) contextValidateDetail(ctx context.Context, formats strfmt.Registry) error {
+
+	for i := 0; i < len(o.Detail); i++ {
+
+		if o.Detail[i] != nil {
+
+			if swag.IsZero(o.Detail[i]) { // not required
+				return nil
+			}
+
+			if err := o.Detail[i].ContextValidate(ctx, formats); err != nil {
+				ve := new(errors.Validation)
+				if stderrors.As(err, &ve) {
+					return ve.ValidateName("agentCreateSkillUnprocessableEntity" + "." + "detail" + "." + strconv.Itoa(i))
+				}
+				ce := new(errors.CompositeError)
+				if stderrors.As(err, &ce) {
+					return ce.ValidateName("agentCreateSkillUnprocessableEntity" + "." + "detail" + "." + strconv.Itoa(i))
+				}
+
+				return err
+			}
+		}
+
+	}
+
 	return nil
 }
 

@@ -48,6 +48,12 @@ func (o *AgentListSkillsReader) ReadResponse(response runtime.ClientResponse, co
 			return nil, err
 		}
 		return nil, result
+	case 422:
+		result := NewAgentListSkillsUnprocessableEntity()
+		if err := result.readResponse(response, consumer, o.formats); err != nil {
+			return nil, err
+		}
+		return nil, result
 	case 500:
 		result := NewAgentListSkillsInternalServerError()
 		if err := result.readResponse(response, consumer, o.formats); err != nil {
@@ -272,6 +278,76 @@ func (o *AgentListSkillsUnauthorized) GetPayload() *AgentListSkillsUnauthorizedB
 func (o *AgentListSkillsUnauthorized) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
 
 	o.Payload = new(AgentListSkillsUnauthorizedBody)
+
+	// response payload
+	if err := consumer.Consume(response.Body(), o.Payload); err != nil && !stderrors.Is(err, io.EOF) {
+		return err
+	}
+
+	return nil
+}
+
+// NewAgentListSkillsUnprocessableEntity creates a AgentListSkillsUnprocessableEntity with default headers values
+func NewAgentListSkillsUnprocessableEntity() *AgentListSkillsUnprocessableEntity {
+	return &AgentListSkillsUnprocessableEntity{}
+}
+
+/*
+AgentListSkillsUnprocessableEntity describes a response with status code 422, with default header values.
+
+AgentSkillValidationResponse contains request validation errors from agent-service.
+*/
+type AgentListSkillsUnprocessableEntity struct {
+	Payload *AgentListSkillsUnprocessableEntityBody
+}
+
+// IsSuccess returns true when this agent list skills unprocessable entity response has a 2xx status code
+func (o *AgentListSkillsUnprocessableEntity) IsSuccess() bool {
+	return false
+}
+
+// IsRedirect returns true when this agent list skills unprocessable entity response has a 3xx status code
+func (o *AgentListSkillsUnprocessableEntity) IsRedirect() bool {
+	return false
+}
+
+// IsClientError returns true when this agent list skills unprocessable entity response has a 4xx status code
+func (o *AgentListSkillsUnprocessableEntity) IsClientError() bool {
+	return true
+}
+
+// IsServerError returns true when this agent list skills unprocessable entity response has a 5xx status code
+func (o *AgentListSkillsUnprocessableEntity) IsServerError() bool {
+	return false
+}
+
+// IsCode returns true when this agent list skills unprocessable entity response a status code equal to that given
+func (o *AgentListSkillsUnprocessableEntity) IsCode(code int) bool {
+	return code == 422
+}
+
+// Code gets the status code for the agent list skills unprocessable entity response
+func (o *AgentListSkillsUnprocessableEntity) Code() int {
+	return 422
+}
+
+func (o *AgentListSkillsUnprocessableEntity) Error() string {
+	payload, _ := json.Marshal(o.Payload)
+	return fmt.Sprintf("[GET /api/agent/skills][%d] agentListSkillsUnprocessableEntity %s", 422, payload)
+}
+
+func (o *AgentListSkillsUnprocessableEntity) String() string {
+	payload, _ := json.Marshal(o.Payload)
+	return fmt.Sprintf("[GET /api/agent/skills][%d] agentListSkillsUnprocessableEntity %s", 422, payload)
+}
+
+func (o *AgentListSkillsUnprocessableEntity) GetPayload() *AgentListSkillsUnprocessableEntityBody {
+	return o.Payload
+}
+
+func (o *AgentListSkillsUnprocessableEntity) readResponse(response runtime.ClientResponse, consumer runtime.Consumer, formats strfmt.Registry) error {
+
+	o.Payload = new(AgentListSkillsUnprocessableEntityBody)
 
 	// response payload
 	if err := consumer.Consume(response.Body(), o.Payload); err != nil && !stderrors.Is(err, io.EOF) {
@@ -815,6 +891,123 @@ func (o *AgentListSkillsUnauthorizedBody) MarshalBinary() ([]byte, error) {
 // UnmarshalBinary interface implementation
 func (o *AgentListSkillsUnauthorizedBody) UnmarshalBinary(b []byte) error {
 	var res AgentListSkillsUnauthorizedBody
+	if err := swag.ReadJSON(b, &res); err != nil {
+		return err
+	}
+	*o = res
+	return nil
+}
+
+/*
+AgentListSkillsUnprocessableEntityBody agent list skills unprocessable entity body
+swagger:model AgentListSkillsUnprocessableEntityBody
+*/
+type AgentListSkillsUnprocessableEntityBody struct {
+
+	// detail
+	// Required: true
+	Detail []*models.AgentSkillValidationIssue `json:"detail"`
+}
+
+// Validate validates this agent list skills unprocessable entity body
+func (o *AgentListSkillsUnprocessableEntityBody) Validate(formats strfmt.Registry) error {
+	var res []error
+
+	if err := o.validateDetail(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if len(res) > 0 {
+		return errors.CompositeValidationError(res...)
+	}
+	return nil
+}
+
+func (o *AgentListSkillsUnprocessableEntityBody) validateDetail(formats strfmt.Registry) error {
+
+	if err := validate.Required("agentListSkillsUnprocessableEntity"+"."+"detail", "body", o.Detail); err != nil {
+		return err
+	}
+
+	for i := 0; i < len(o.Detail); i++ {
+		if swag.IsZero(o.Detail[i]) { // not required
+			continue
+		}
+
+		if o.Detail[i] != nil {
+			if err := o.Detail[i].Validate(formats); err != nil {
+				ve := new(errors.Validation)
+				if stderrors.As(err, &ve) {
+					return ve.ValidateName("agentListSkillsUnprocessableEntity" + "." + "detail" + "." + strconv.Itoa(i))
+				}
+				ce := new(errors.CompositeError)
+				if stderrors.As(err, &ce) {
+					return ce.ValidateName("agentListSkillsUnprocessableEntity" + "." + "detail" + "." + strconv.Itoa(i))
+				}
+
+				return err
+			}
+		}
+
+	}
+
+	return nil
+}
+
+// ContextValidate validate this agent list skills unprocessable entity body based on the context it is used
+func (o *AgentListSkillsUnprocessableEntityBody) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
+	var res []error
+
+	if err := o.contextValidateDetail(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
+	if len(res) > 0 {
+		return errors.CompositeValidationError(res...)
+	}
+	return nil
+}
+
+func (o *AgentListSkillsUnprocessableEntityBody) contextValidateDetail(ctx context.Context, formats strfmt.Registry) error {
+
+	for i := 0; i < len(o.Detail); i++ {
+
+		if o.Detail[i] != nil {
+
+			if swag.IsZero(o.Detail[i]) { // not required
+				return nil
+			}
+
+			if err := o.Detail[i].ContextValidate(ctx, formats); err != nil {
+				ve := new(errors.Validation)
+				if stderrors.As(err, &ve) {
+					return ve.ValidateName("agentListSkillsUnprocessableEntity" + "." + "detail" + "." + strconv.Itoa(i))
+				}
+				ce := new(errors.CompositeError)
+				if stderrors.As(err, &ce) {
+					return ce.ValidateName("agentListSkillsUnprocessableEntity" + "." + "detail" + "." + strconv.Itoa(i))
+				}
+
+				return err
+			}
+		}
+
+	}
+
+	return nil
+}
+
+// MarshalBinary interface implementation
+func (o *AgentListSkillsUnprocessableEntityBody) MarshalBinary() ([]byte, error) {
+	if o == nil {
+		return nil, nil
+	}
+	return swag.WriteJSON(o)
+}
+
+// UnmarshalBinary interface implementation
+func (o *AgentListSkillsUnprocessableEntityBody) UnmarshalBinary(b []byte) error {
+	var res AgentListSkillsUnprocessableEntityBody
 	if err := swag.ReadJSON(b, &res); err != nil {
 		return err
 	}
