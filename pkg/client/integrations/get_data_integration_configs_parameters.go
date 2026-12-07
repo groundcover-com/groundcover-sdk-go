@@ -68,6 +68,12 @@ type GetDataIntegrationConfigsParams struct {
 	*/
 	IncludeArchived *bool
 
+	/* Types.
+
+	   Integration types to include. Repeat the parameter to select multiple types.
+	*/
+	Types []string
+
 	timeout    time.Duration
 	Context    context.Context
 	HTTPClient *http.Client
@@ -132,6 +138,17 @@ func (o *GetDataIntegrationConfigsParams) SetIncludeArchived(includeArchived *bo
 	o.IncludeArchived = includeArchived
 }
 
+// WithTypes adds the types to the get data integration configs params
+func (o *GetDataIntegrationConfigsParams) WithTypes(types []string) *GetDataIntegrationConfigsParams {
+	o.SetTypes(types)
+	return o
+}
+
+// SetTypes adds the types to the get data integration configs params
+func (o *GetDataIntegrationConfigsParams) SetTypes(types []string) {
+	o.Types = types
+}
+
 // WriteToRequest writes these params to a swagger request
 func (o *GetDataIntegrationConfigsParams) WriteToRequest(r runtime.ClientRequest, reg strfmt.Registry) error {
 
@@ -157,8 +174,36 @@ func (o *GetDataIntegrationConfigsParams) WriteToRequest(r runtime.ClientRequest
 		}
 	}
 
+	if o.Types != nil {
+
+		// binding items for types
+		joinedTypes := o.bindParamTypes(reg)
+
+		// query array param types
+		if err := r.SetQueryParam("types", joinedTypes...); err != nil {
+			return err
+		}
+	}
+
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
 	return nil
+}
+
+// bindParamGetDataIntegrationConfigs binds the parameter types
+func (o *GetDataIntegrationConfigsParams) bindParamTypes(formats strfmt.Registry) []string {
+	typesIR := o.Types
+
+	var typesIC []string
+	for _, typesIIR := range typesIR { // explode []string
+
+		typesIIV := typesIIR // string as string
+		typesIC = append(typesIC, typesIIV)
+	}
+
+	// items.CollectionFormat: "multi"
+	typesIS := swag.JoinByFormat(typesIC, "multi")
+
+	return typesIS
 }
