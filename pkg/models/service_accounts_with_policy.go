@@ -45,6 +45,9 @@ type ServiceAccountsWithPolicy struct {
 	// Policies assigned to the service account.
 	Policies []*PolicyRef `json:"policies"`
 
+	// The highest role across the policies. Only returned when getting a single service account.
+	RoleType string `json:"roleType,omitempty"`
+
 	// The UUID of the service account.
 	ServiceAccountID string `json:"serviceAccountId,omitempty"`
 
