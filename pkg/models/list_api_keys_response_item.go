@@ -40,15 +40,21 @@ type ListAPIKeysResponseItem struct {
 	// The UUID of the API key resource.
 	ID string `json:"id,omitempty"`
 
+	// Key owner type: service_account or personal.
+	KeyType string `json:"keyType,omitempty"`
+
 	// Timestamp of the last activity detected for this key.
 	// Format: date-time
 	// Format: date-time
 	LastActive strfmt.DateTime `json:"lastActive,omitempty"`
 
+	// Email of the member who owns a personal access token.
+	MemberEmail string `json:"memberEmail,omitempty"`
+
 	// User-defined name for the API key.
 	Name string `json:"name,omitempty"`
 
-	// Policies associated with the service account owning this key.
+	// Policies assigned to the owner of this key.
 	Policies []*PolicyRef `json:"policies"`
 
 	// Timestamp when the key was revoked (null if active).
