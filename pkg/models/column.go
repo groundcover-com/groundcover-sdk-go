@@ -17,9 +17,6 @@ import (
 // swagger:model Column
 type Column struct {
 
-	// additional filter
-	AdditionalFilter string `json:"additionalFilter,omitempty"`
-
 	// auto complete
 	AutoComplete bool `json:"autoComplete,omitempty"`
 

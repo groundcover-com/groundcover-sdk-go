@@ -20,9 +20,6 @@ import (
 // swagger:model Selector
 type Selector struct {
 
-	// additional filter
-	AdditionalFilter string `json:"additionalFilter,omitempty" yaml:"additionalFilter,omitempty"`
-
 	// alias
 	Alias string `json:"alias,omitempty" yaml:"alias,omitempty"`
 

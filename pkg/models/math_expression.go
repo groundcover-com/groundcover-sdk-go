@@ -29,7 +29,7 @@ type MathExpression struct {
 	// keep existing
 	KeepExisting bool `json:"keepExisting,omitempty"`
 
-	// scalar
+	// Scalar is a number or a single-quoted string literal.
 	Scalar string `json:"scalar,omitempty"`
 
 	// column
