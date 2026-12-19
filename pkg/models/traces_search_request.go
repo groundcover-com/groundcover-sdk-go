@@ -42,9 +42,6 @@ type TracesSearchRequest struct {
 	// Required: true
 	// Format: date-time
 	Start *strfmt.DateTime `json:"start"`
-
-	// pipeline
-	Pipeline *SQLPipeline `json:"pipeline,omitempty"`
 }
 
 // Validate validates this traces search request
@@ -60,10 +57,6 @@ func (m *TracesSearchRequest) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateStart(formats); err != nil {
-		res = append(res, err)
-	}
-
-	if err := m.validatePipeline(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -129,38 +122,11 @@ func (m *TracesSearchRequest) validateStart(formats strfmt.Registry) error {
 	return nil
 }
 
-func (m *TracesSearchRequest) validatePipeline(formats strfmt.Registry) error {
-	if swag.IsZero(m.Pipeline) { // not required
-		return nil
-	}
-
-	if m.Pipeline != nil {
-		if err := m.Pipeline.Validate(formats); err != nil {
-			ve := new(errors.Validation)
-			if stderrors.As(err, &ve) {
-				return ve.ValidateName("pipeline")
-			}
-			ce := new(errors.CompositeError)
-			if stderrors.As(err, &ce) {
-				return ce.ValidateName("pipeline")
-			}
-
-			return err
-		}
-	}
-
-	return nil
-}
-
 // ContextValidate validate this traces search request based on the context it is used
 func (m *TracesSearchRequest) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
 	var res []error
 
 	if err := m.contextValidateSources(ctx, formats); err != nil {
-		res = append(res, err)
-	}
-
-	if err := m.contextValidatePipeline(ctx, formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -194,31 +160,6 @@ func (m *TracesSearchRequest) contextValidateSources(ctx context.Context, format
 			}
 		}
 
-	}
-
-	return nil
-}
-
-func (m *TracesSearchRequest) contextValidatePipeline(ctx context.Context, formats strfmt.Registry) error {
-
-	if m.Pipeline != nil {
-
-		if swag.IsZero(m.Pipeline) { // not required
-			return nil
-		}
-
-		if err := m.Pipeline.ContextValidate(ctx, formats); err != nil {
-			ve := new(errors.Validation)
-			if stderrors.As(err, &ve) {
-				return ve.ValidateName("pipeline")
-			}
-			ce := new(errors.CompositeError)
-			if stderrors.As(err, &ce) {
-				return ce.ValidateName("pipeline")
-			}
-
-			return err
-		}
 	}
 
 	return nil
