@@ -20,6 +20,16 @@ import (
 // swagger:model CreateIngestionKeyRequest
 type CreateIngestionKeyRequest struct {
 
+	// Limits the key to the remote configuration of this cluster, as the sensor reports its name. A client that uses
+	// the key for another cluster is refused. Leave it out to allow every cluster. Only for keys with remote
+	// configuration.
+	Cluster string `json:"cluster,omitempty"`
+
+	// Limits the key to the remote configuration of this env, as the sensor reports its name. An empty env is the env
+	// of a cluster installed without one. A client that uses the key for another env is refused. Leave it out to allow
+	// every env, including other envs whose clusters have the same name. Only for keys with remote configuration.
+	Env *string `json:"env,omitempty"`
+
 	// The desired name for the ingestion key.
 	// Required: true
 	Name *string `json:"name"`

@@ -17,8 +17,14 @@ import (
 // swagger:model IngestionKeyResult
 type IngestionKeyResult struct {
 
+	// The cluster the key is limited to. Absent when the key works for every cluster.
+	Cluster string `json:"cluster,omitempty"`
+
 	// created by
 	CreatedBy string `json:"createdBy,omitempty"`
+
+	// The env the key is limited to, which may be empty. Absent when the key works for every env.
+	Env *string `json:"env,omitempty"`
 
 	// ID
 	ID string `json:"id,omitempty"`

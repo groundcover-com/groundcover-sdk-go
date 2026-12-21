@@ -59,7 +59,7 @@ type ValuesRequest struct {
 
 	// Type of the search values
 	// Required: true
-	// Enum: ["logs","traces","events","issues","entities","apm","ingestion_measurements","dbm_measurements_statement","monitors","aws_cur","dashboards","profiling_samples","rum_events","rum_sessions","autonomous_infra","ci"]
+	// Enum: ["logs","traces","events","issues","entities","apm","ingestion_measurements","dbm_measurements_statement","monitors","aws_cur","dashboards","profiling_samples","rum_events","rum_sessions","autonomous_infra","ci","ai_goals"]
 	Type *string `json:"type"`
 
 	// filter group
@@ -214,7 +214,7 @@ var valuesRequestTypeTypePropEnum []any
 
 func init() {
 	var res []string
-	if err := json.Unmarshal([]byte(`["logs","traces","events","issues","entities","apm","ingestion_measurements","dbm_measurements_statement","monitors","aws_cur","dashboards","profiling_samples","rum_events","rum_sessions","autonomous_infra","ci"]`), &res); err != nil {
+	if err := json.Unmarshal([]byte(`["logs","traces","events","issues","entities","apm","ingestion_measurements","dbm_measurements_statement","monitors","aws_cur","dashboards","profiling_samples","rum_events","rum_sessions","autonomous_infra","ci","ai_goals"]`), &res); err != nil {
 		panic(err)
 	}
 	for _, v := range res {
@@ -271,6 +271,9 @@ const (
 
 	// ValuesRequestTypeCi captures enum value "ci"
 	ValuesRequestTypeCi string = "ci"
+
+	// ValuesRequestTypeAiGoals captures enum value "ai_goals"
+	ValuesRequestTypeAiGoals string = "ai_goals"
 )
 
 // prop value enum
