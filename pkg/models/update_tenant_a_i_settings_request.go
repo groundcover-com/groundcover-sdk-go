@@ -7,7 +7,9 @@ package models
 
 import (
 	"context"
+	stderrors "errors"
 
+	"github.com/go-openapi/errors"
 	"github.com/go-openapi/strfmt"
 	"github.com/go-openapi/swag"
 )
@@ -22,15 +24,84 @@ type UpdateTenantAISettingsRequest struct {
 
 	// Turns background analysis of AI conversations on or off; omitted keeps the stored value.
 	SemanticIntelligenceEnabled *bool `json:"semanticIntelligenceEnabled,omitempty"`
+
+	// ai observability sampling
+	AiObservabilitySampling *AIObservabilitySamplingUpdate `json:"aiObservabilitySampling,omitempty"`
 }
 
 // Validate validates this update tenant a i settings request
 func (m *UpdateTenantAISettingsRequest) Validate(formats strfmt.Registry) error {
+	var res []error
+
+	if err := m.validateAiObservabilitySampling(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if len(res) > 0 {
+		return errors.CompositeValidationError(res...)
+	}
 	return nil
 }
 
-// ContextValidate validates this update tenant a i settings request based on context it is used
+func (m *UpdateTenantAISettingsRequest) validateAiObservabilitySampling(formats strfmt.Registry) error {
+	if swag.IsZero(m.AiObservabilitySampling) { // not required
+		return nil
+	}
+
+	if m.AiObservabilitySampling != nil {
+		if err := m.AiObservabilitySampling.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("aiObservabilitySampling")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("aiObservabilitySampling")
+			}
+
+			return err
+		}
+	}
+
+	return nil
+}
+
+// ContextValidate validate this update tenant a i settings request based on the context it is used
 func (m *UpdateTenantAISettingsRequest) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
+	var res []error
+
+	if err := m.contextValidateAiObservabilitySampling(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
+	if len(res) > 0 {
+		return errors.CompositeValidationError(res...)
+	}
+	return nil
+}
+
+func (m *UpdateTenantAISettingsRequest) contextValidateAiObservabilitySampling(ctx context.Context, formats strfmt.Registry) error {
+
+	if m.AiObservabilitySampling != nil {
+
+		if swag.IsZero(m.AiObservabilitySampling) { // not required
+			return nil
+		}
+
+		if err := m.AiObservabilitySampling.ContextValidate(ctx, formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("aiObservabilitySampling")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("aiObservabilitySampling")
+			}
+
+			return err
+		}
+	}
+
 	return nil
 }
 
