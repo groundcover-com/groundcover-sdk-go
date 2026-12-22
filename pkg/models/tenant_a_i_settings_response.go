@@ -35,6 +35,9 @@ type TenantAISettingsResponse struct {
 	// semantic-intelligence feature; backend/list reports effectiveSemanticIntelligenceEnabled.
 	SemanticIntelligenceEnabled bool `json:"semanticIntelligenceEnabled,omitempty"`
 
+	// ai observability model
+	AiObservabilityModel *AIObservabilityModel `json:"aiObservabilityModel,omitempty"`
+
 	// ai observability sampling
 	AiObservabilitySampling *AIObservabilitySampling `json:"aiObservabilitySampling,omitempty"`
 }
@@ -43,6 +46,10 @@ type TenantAISettingsResponse struct {
 func (m *TenantAISettingsResponse) Validate(formats strfmt.Registry) error {
 	var res []error
 
+	if err := m.validateAiObservabilityModel(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.validateAiObservabilitySampling(formats); err != nil {
 		res = append(res, err)
 	}
@@ -50,6 +57,29 @@ func (m *TenantAISettingsResponse) Validate(formats strfmt.Registry) error {
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (m *TenantAISettingsResponse) validateAiObservabilityModel(formats strfmt.Registry) error {
+	if swag.IsZero(m.AiObservabilityModel) { // not required
+		return nil
+	}
+
+	if m.AiObservabilityModel != nil {
+		if err := m.AiObservabilityModel.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("aiObservabilityModel")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("aiObservabilityModel")
+			}
+
+			return err
+		}
+	}
+
 	return nil
 }
 
@@ -80,6 +110,10 @@ func (m *TenantAISettingsResponse) validateAiObservabilitySampling(formats strfm
 func (m *TenantAISettingsResponse) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
 	var res []error
 
+	if err := m.contextValidateAiObservabilityModel(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.contextValidateAiObservabilitySampling(ctx, formats); err != nil {
 		res = append(res, err)
 	}
@@ -87,6 +121,31 @@ func (m *TenantAISettingsResponse) ContextValidate(ctx context.Context, formats 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (m *TenantAISettingsResponse) contextValidateAiObservabilityModel(ctx context.Context, formats strfmt.Registry) error {
+
+	if m.AiObservabilityModel != nil {
+
+		if swag.IsZero(m.AiObservabilityModel) { // not required
+			return nil
+		}
+
+		if err := m.AiObservabilityModel.ContextValidate(ctx, formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("aiObservabilityModel")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("aiObservabilityModel")
+			}
+
+			return err
+		}
+	}
+
 	return nil
 }
 

@@ -25,6 +25,9 @@ type UpdateTenantAISettingsRequest struct {
 	// Turns background analysis of AI conversations on or off; omitted keeps the stored value.
 	SemanticIntelligenceEnabled *bool `json:"semanticIntelligenceEnabled,omitempty"`
 
+	// ai observability model
+	AiObservabilityModel *AIObservabilityModelUpdate `json:"aiObservabilityModel,omitempty"`
+
 	// ai observability sampling
 	AiObservabilitySampling *AIObservabilitySamplingUpdate `json:"aiObservabilitySampling,omitempty"`
 }
@@ -33,6 +36,10 @@ type UpdateTenantAISettingsRequest struct {
 func (m *UpdateTenantAISettingsRequest) Validate(formats strfmt.Registry) error {
 	var res []error
 
+	if err := m.validateAiObservabilityModel(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.validateAiObservabilitySampling(formats); err != nil {
 		res = append(res, err)
 	}
@@ -40,6 +47,29 @@ func (m *UpdateTenantAISettingsRequest) Validate(formats strfmt.Registry) error 
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (m *UpdateTenantAISettingsRequest) validateAiObservabilityModel(formats strfmt.Registry) error {
+	if swag.IsZero(m.AiObservabilityModel) { // not required
+		return nil
+	}
+
+	if m.AiObservabilityModel != nil {
+		if err := m.AiObservabilityModel.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("aiObservabilityModel")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("aiObservabilityModel")
+			}
+
+			return err
+		}
+	}
+
 	return nil
 }
 
@@ -70,6 +100,10 @@ func (m *UpdateTenantAISettingsRequest) validateAiObservabilitySampling(formats 
 func (m *UpdateTenantAISettingsRequest) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
 	var res []error
 
+	if err := m.contextValidateAiObservabilityModel(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.contextValidateAiObservabilitySampling(ctx, formats); err != nil {
 		res = append(res, err)
 	}
@@ -77,6 +111,31 @@ func (m *UpdateTenantAISettingsRequest) ContextValidate(ctx context.Context, for
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (m *UpdateTenantAISettingsRequest) contextValidateAiObservabilityModel(ctx context.Context, formats strfmt.Registry) error {
+
+	if m.AiObservabilityModel != nil {
+
+		if swag.IsZero(m.AiObservabilityModel) { // not required
+			return nil
+		}
+
+		if err := m.AiObservabilityModel.ContextValidate(ctx, formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("aiObservabilityModel")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("aiObservabilityModel")
+			}
+
+			return err
+		}
+	}
+
 	return nil
 }
 
