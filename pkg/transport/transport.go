@@ -169,6 +169,9 @@ func NewSDKClient(apiKey, backendID, baseURL string, options ...ClientOption) (*
 		return nil, fmt.Errorf("error parsing base URL: %v", err)
 	}
 
+	if parsedURL.Hostname() == "" {
+		return nil, fmt.Errorf("base URL must include a host")
+	}
 	host := parsedURL.Host
 	basePath := parsedURL.Path
 	if basePath == "" {
@@ -193,6 +196,7 @@ func NewSDKClient(apiKey, backendID, baseURL string, options ...ClientOption) (*
 		config.maxWait,
 		config.retryStatuses,
 	)
+	sdkTransport.baseURL = parsedURL
 
 	// Apply custom transport wrapper if provided
 	finalTransport := http.RoundTripper(sdkTransport)
@@ -254,11 +258,12 @@ func WithHeadersOverride(headers http.Header) func(*runtime.ClientOperation) {
 type transport struct {
 	apiKey         string
 	backendID      string
+	baseURL        *url.URL
 	retryTransport http.RoundTripper
 }
 
-// NewTransport creates a new transport.
-// traceparent is optional and can be an empty string.
+// NewTransport trusts the initial request URL and rejects cross-origin redirects.
+// Use NewSDKClient to restrict all requests to a configured base URL.
 // retryCount, minWait, maxWait configure the retry mechanism.
 // If retryCount, minWait, or maxWait are provided as 0, package defaults will be used.
 func NewTransport(
@@ -312,8 +317,38 @@ func NewTransport(
 	}
 }
 
+func originPort(u *url.URL) string {
+	port := u.Port()
+	if (u.Scheme == "https" && port == "443") || (u.Scheme == "http" && port == "80") {
+		return ""
+	}
+	return port
+}
+
+func (t *transport) allowsOrigin(req *http.Request) bool {
+	base := t.baseURL
+	if base == nil {
+		// NewTransport has no configured origin, so check each redirect against the previous hop.
+		if req.Response == nil {
+			return true
+		}
+		if req.Response.Request == nil {
+			return false
+		}
+		base = req.Response.Request.URL
+	}
+	return base != nil && req.URL.Scheme == base.Scheme &&
+		strings.EqualFold(req.URL.Hostname(), base.Hostname()) && originPort(req.URL) == originPort(base)
+}
+
 // RoundTrip executes a single HTTP transaction, checking context for overrides.
 func (t *transport) RoundTrip(req *http.Request) (*http.Response, error) {
+	if !t.allowsOrigin(req) {
+		if req.Body != nil {
+			req.Body.Close()
+		}
+		return nil, fmt.Errorf("refusing cross-origin request")
+	}
 	ctx := req.Context()
 
 	var effectiveTraceparent string

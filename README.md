@@ -42,6 +42,9 @@ The SDK reads the following environment variables for authentication and endpoin
 *   `GC_BACKEND_ID`: Your groundcover Backend ID (required, unless `option.AllowUnauthenticated` is used).
 *   `GC_BASE_URL`: The base URL of the groundcover API (optional, defaults to `https://api.groundcover.com`).
 
+The client rejects requests and redirects that change the base URL's scheme, host or port.
+If your server redirects HTTP to HTTPS, set `GC_BASE_URL` to the HTTPS URL directly.
+
 By default the API key and backend ID are required. You can opt out with `option.AllowUnauthenticated`, in which case the SDK does not set their headers; the server will reject the request if it requires authentication that was not supplied. This makes it possible to use the SDK with a custom transport that provides its own credentials (see [Custom Transport and Per-Request Headers](#custom-transport-and-per-request-headers)).
 
 Optionally, you can set:

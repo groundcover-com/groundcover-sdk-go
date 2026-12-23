@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/go-openapi/runtime"
+	httptransport "github.com/go-openapi/runtime/client"
 	"github.com/go-openapi/strfmt"
 	metricsclient "github.com/groundcover-com/groundcover-sdk-go/pkg/client/metrics"
 	"github.com/groundcover-com/groundcover-sdk-go/pkg/models"
@@ -21,10 +22,11 @@ var _ metricsclient.ClientOption = WithHeadersOverride(nil)
 
 // captureTransport is a base http.RoundTripper that records the request it
 // receives. If next is set it forwards the request (exercising the real network
-// path); otherwise it returns a canned successful response.
+// path); otherwise it can redirect once before returning OK.
 type captureTransport struct {
-	req  *http.Request
-	next http.RoundTripper
+	req      *http.Request
+	next     http.RoundTripper
+	redirect string
 }
 
 func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) {
@@ -32,12 +34,17 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 	if c.next != nil {
 		return c.next.RoundTrip(req)
 	}
-	return &http.Response{
+	resp := &http.Response{
 		StatusCode: http.StatusOK,
 		Body:       io.NopCloser(strings.NewReader("")),
 		Header:     make(http.Header),
 		Request:    req,
-	}, nil
+	}
+	if c.redirect != "" && req.Response == nil {
+		resp.StatusCode = http.StatusFound
+		resp.Header.Set("Location", c.redirect)
+	}
+	return resp, nil
 }
 
 func newTestRequest(t *testing.T) *http.Request {
@@ -212,8 +219,45 @@ func TestNewClientAllowUnauthenticated(t *testing.T) {
 }
 
 func TestNewSDKClientRequiresBaseURL(t *testing.T) {
-	if _, err := NewSDKClient("key", "backend", ""); err == nil {
-		t.Fatal("NewSDKClient with empty base URL should return an error")
+	for _, baseURL := range []string{"", "https:///api"} {
+		if _, err := NewSDKClient("key", "backend", baseURL); err == nil {
+			t.Errorf("expected error for invalid base URL %q", baseURL)
+		}
+	}
+}
+
+func TestSDKClientRejectsCrossOriginRequests(t *testing.T) {
+	cap := &captureTransport{}
+	c, err := NewSDKClient("key", "backend", "https://api.example.com", WithHTTPTransport(cap))
+	if err != nil {
+		t.Fatal(err)
+	}
+	httpClient := &http.Client{Transport: c.Transport.(*httptransport.Runtime).Transport}
+	for _, target := range []string{"https://other.example.com", "http://api.example.com", "https://api.example.com:8443"} {
+		if _, err := httpClient.Get(target); err == nil || cap.req != nil {
+			t.Errorf("expected rejection before sending to %s, got %v", target, err)
+		}
+	}
+}
+
+func TestTransportRejectsCrossOriginRedirect(t *testing.T) {
+	cap := &captureTransport{redirect: "https://other.example.com"}
+	c := &http.Client{Transport: NewTransport("key", "backend", cap, 1, 0, 0, nil)}
+	if _, err := c.Get("https://api.example.com"); err == nil || cap.req == nil || cap.req.URL.Host != "api.example.com" {
+		t.Fatalf("expected redirect to be blocked before sending, got %v", err)
+	}
+}
+
+func TestTransportAllowsSameOriginRedirect(t *testing.T) {
+	cap := &captureTransport{redirect: "https://API.example.com:443/next"}
+	c := &http.Client{Transport: NewTransport("key", "backend", cap, 1, 0, 0, nil)}
+	resp, err := c.Get("https://api.example.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if cap.req.URL.Path != "/next" || cap.req.Header.Get(headerAuthorization) != "Bearer key" || cap.req.Header.Get(headerBackendID) != "backend" {
+		t.Fatal("expected same-origin redirect with both SDK headers")
 	}
 }
 
