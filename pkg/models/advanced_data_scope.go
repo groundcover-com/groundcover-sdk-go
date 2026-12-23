@@ -19,6 +19,12 @@ import (
 // swagger:model AdvancedDataScope
 type AdvancedDataScope struct {
 
+	// cloud cost
+	CloudCost *Group `json:"cloudCost,omitempty"`
+
+	// dbm
+	Dbm *Group `json:"dbm,omitempty"`
+
 	// events
 	Events *Group `json:"events,omitempty"`
 
@@ -27,6 +33,9 @@ type AdvancedDataScope struct {
 
 	// metrics
 	Metrics *Group `json:"metrics,omitempty"`
+
+	// monitors
+	Monitors *Group `json:"monitors,omitempty"`
 
 	// rum
 	Rum *Group `json:"rum,omitempty"`
@@ -42,6 +51,14 @@ type AdvancedDataScope struct {
 func (m *AdvancedDataScope) Validate(formats strfmt.Registry) error {
 	var res []error
 
+	if err := m.validateCloudCost(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateDbm(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.validateEvents(formats); err != nil {
 		res = append(res, err)
 	}
@@ -51,6 +68,10 @@ func (m *AdvancedDataScope) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateMetrics(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateMonitors(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -69,6 +90,52 @@ func (m *AdvancedDataScope) Validate(formats strfmt.Registry) error {
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (m *AdvancedDataScope) validateCloudCost(formats strfmt.Registry) error {
+	if swag.IsZero(m.CloudCost) { // not required
+		return nil
+	}
+
+	if m.CloudCost != nil {
+		if err := m.CloudCost.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("cloudCost")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("cloudCost")
+			}
+
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (m *AdvancedDataScope) validateDbm(formats strfmt.Registry) error {
+	if swag.IsZero(m.Dbm) { // not required
+		return nil
+	}
+
+	if m.Dbm != nil {
+		if err := m.Dbm.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("dbm")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("dbm")
+			}
+
+			return err
+		}
+	}
+
 	return nil
 }
 
@@ -132,6 +199,29 @@ func (m *AdvancedDataScope) validateMetrics(formats strfmt.Registry) error {
 			ce := new(errors.CompositeError)
 			if stderrors.As(err, &ce) {
 				return ce.ValidateName("metrics")
+			}
+
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (m *AdvancedDataScope) validateMonitors(formats strfmt.Registry) error {
+	if swag.IsZero(m.Monitors) { // not required
+		return nil
+	}
+
+	if m.Monitors != nil {
+		if err := m.Monitors.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("monitors")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("monitors")
 			}
 
 			return err
@@ -214,6 +304,14 @@ func (m *AdvancedDataScope) validateWorkloads(formats strfmt.Registry) error {
 func (m *AdvancedDataScope) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
 	var res []error
 
+	if err := m.contextValidateCloudCost(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.contextValidateDbm(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.contextValidateEvents(ctx, formats); err != nil {
 		res = append(res, err)
 	}
@@ -223,6 +321,10 @@ func (m *AdvancedDataScope) ContextValidate(ctx context.Context, formats strfmt.
 	}
 
 	if err := m.contextValidateMetrics(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.contextValidateMonitors(ctx, formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -241,6 +343,56 @@ func (m *AdvancedDataScope) ContextValidate(ctx context.Context, formats strfmt.
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (m *AdvancedDataScope) contextValidateCloudCost(ctx context.Context, formats strfmt.Registry) error {
+
+	if m.CloudCost != nil {
+
+		if swag.IsZero(m.CloudCost) { // not required
+			return nil
+		}
+
+		if err := m.CloudCost.ContextValidate(ctx, formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("cloudCost")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("cloudCost")
+			}
+
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (m *AdvancedDataScope) contextValidateDbm(ctx context.Context, formats strfmt.Registry) error {
+
+	if m.Dbm != nil {
+
+		if swag.IsZero(m.Dbm) { // not required
+			return nil
+		}
+
+		if err := m.Dbm.ContextValidate(ctx, formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("dbm")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("dbm")
+			}
+
+			return err
+		}
+	}
+
 	return nil
 }
 
@@ -310,6 +462,31 @@ func (m *AdvancedDataScope) contextValidateMetrics(ctx context.Context, formats 
 			ce := new(errors.CompositeError)
 			if stderrors.As(err, &ce) {
 				return ce.ValidateName("metrics")
+			}
+
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (m *AdvancedDataScope) contextValidateMonitors(ctx context.Context, formats strfmt.Registry) error {
+
+	if m.Monitors != nil {
+
+		if swag.IsZero(m.Monitors) { // not required
+			return nil
+		}
+
+		if err := m.Monitors.ContextValidate(ctx, formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("monitors")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("monitors")
 			}
 
 			return err
