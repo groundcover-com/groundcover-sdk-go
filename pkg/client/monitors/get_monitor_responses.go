@@ -15,6 +15,8 @@ import (
 	"github.com/go-openapi/runtime"
 	"github.com/go-openapi/strfmt"
 	"github.com/go-openapi/swag"
+
+	strfmtext "github.com/go-openapi/strfmt"
 )
 
 // GetMonitorReader is a Reader for the GetMonitor structure.
@@ -62,10 +64,10 @@ func NewGetMonitorOK() *GetMonitorOK {
 /*
 GetMonitorOK describes a response with status code 200, with default header values.
 
-MonitorYamlResponse defines the response structure for getting a monitor's YAML.
+MonitorYamlResponse is the monitor definition as a YAML document.
 */
 type GetMonitorOK struct {
-	Payload []uint8
+	Payload strfmtext.Base64
 }
 
 // IsSuccess returns true when this get monitor o k response has a 2xx status code
@@ -108,7 +110,7 @@ func (o *GetMonitorOK) String() string {
 	return fmt.Sprintf("[GET /api/monitors/{id}][%d] getMonitorOK %s", 200, payload)
 }
 
-func (o *GetMonitorOK) GetPayload() []uint8 {
+func (o *GetMonitorOK) GetPayload() strfmtext.Base64 {
 	return o.Payload
 }
 

@@ -13,6 +13,7 @@ import (
 	httptransport "github.com/go-openapi/runtime/client"
 	"github.com/go-openapi/strfmt"
 	metricsclient "github.com/groundcover-com/groundcover-sdk-go/pkg/client/metrics"
+	monitorsclient "github.com/groundcover-com/groundcover-sdk-go/pkg/client/monitors"
 	"github.com/groundcover-com/groundcover-sdk-go/pkg/models"
 	"github.com/groundcover-com/groundcover-sdk-go/pkg/option"
 )
@@ -356,5 +357,28 @@ func TestWithHeadersOverrideThroughGeneratedClient(t *testing.T) {
 	}
 	if got := received.Get(headerAuthorization); got != "Bearer key" {
 		t.Errorf("Authorization not seen by server: %q", got)
+	}
+}
+
+func TestGetMonitorReturnsRawYAML(t *testing.T) {
+	const monitorYAML = "title: Synthetic monitor\nseverity: critical\n"
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, monitorYAML)
+	}))
+	defer server.Close()
+
+	sdkClient, err := NewSDKClient("key", "backend", server.URL)
+	if err != nil {
+		t.Fatalf("NewSDKClient: %v", err)
+	}
+	resp, err := sdkClient.Monitors.GetMonitor(monitorsclient.NewGetMonitorParams().WithID("monitor-id"), nil)
+	if err != nil {
+		t.Fatalf("GetMonitor: %v", err)
+	}
+
+	// The published SDK returns bytes, so callers that expect []byte must keep compiling.
+	var payload []byte = resp.Payload
+	if string(payload) != monitorYAML {
+		t.Fatalf("payload = %q, want %q", payload, monitorYAML)
 	}
 }
