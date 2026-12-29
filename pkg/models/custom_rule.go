@@ -19,6 +19,12 @@ import (
 // swagger:model CustomRule
 type CustomRule struct {
 
+	// Optional explanation of the index tier's purpose. It does not affect which data matches the
+	// tier or how long it is kept. On update, omit it to keep the saved description of the rule with
+	// the same name, or send an empty string to clear it.
+	// Max Length: 1000
+	Description *string `json:"description,omitempty"`
+
 	// filters
 	// Required: true
 	Filters *string `json:"filters"`
@@ -36,6 +42,10 @@ type CustomRule struct {
 func (m *CustomRule) Validate(formats strfmt.Registry) error {
 	var res []error
 
+	if err := m.validateDescription(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.validateFilters(formats); err != nil {
 		res = append(res, err)
 	}
@@ -51,6 +61,18 @@ func (m *CustomRule) Validate(formats strfmt.Registry) error {
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (m *CustomRule) validateDescription(formats strfmt.Registry) error {
+	if swag.IsZero(m.Description) { // not required
+		return nil
+	}
+
+	if err := validate.MaxLength("description", "body", *m.Description, 1000); err != nil {
+		return err
+	}
+
 	return nil
 }
 
