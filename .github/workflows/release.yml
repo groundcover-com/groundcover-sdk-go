@@ -35,6 +35,7 @@ jobs:
           app-id: ${{ vars.GROUNDCOVER_BOT_APP_ID }}
           private-key: ${{ secrets.GROUNDCOVER_BOT_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
+          permission-contents: write
 
 
       - name: Checkout code
